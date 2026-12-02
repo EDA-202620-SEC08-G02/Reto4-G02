@@ -60,7 +60,7 @@ def load_data(control):
     """
     Carga los datos
     """
-    size = input("Tamaño del archivo (5, 25, 50, 75, 100): ").strip()
+    size = input("Tamaño del archivo (05, 25, 50, 75, 100): ").strip()
     st = logic.load_data(control, size)
     print(f"\nTiempo de carga: {st['load_time_ms']:.2f} ms")
     print(f"Nodos cargados: {st['total_nodes']}")

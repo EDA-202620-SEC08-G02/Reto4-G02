@@ -18,6 +18,7 @@ def new_logic():
         "undirected": G.new_graph(100000),
         "nodes": mp.new_map(100000, 0.5),
         "edges": mp.new_map(200000, 0.5),
+        "undirected_edges": mp.new_map(300000, 0.5),
         "nodes_list": al.new_list(),
         "edges_list": al.new_list(),
         "stats": None
@@ -68,6 +69,7 @@ def load_data(catalog, filename):
     """
     start = get_time()
 
+    filename = str(filename).strip().zfill(2)
     n_nodes, n_signals = load_nodes(catalog, "nodes-" + filename + ".csv")
     st = load_edges(catalog, "edges-" + filename + ".csv")
 
@@ -137,6 +139,7 @@ def load_edges(catalog, filename):
             G.add_edge(catalog["directed"], u, v, w)
             G.add_edge(catalog["undirected"], u, v, w)
             mp.put(catalog["edges"], edge_key(u, v), edge)
+            mp.put(catalog["undirected_edges"], edge_key(u, v), edge)
             al.add_last(catalog["edges_list"], edge)
             st["directed"] += 1
             st["undirected"] += 1
@@ -144,6 +147,7 @@ def load_edges(catalog, filename):
             if edge["oneway"]:
                 st["oneway"] += 1
                 G.add_edge(catalog["undirected"], v, u, w)
+                mp.put(catalog["undirected_edges"], edge_key(v, u), edge)
                 st["undirected"] += 1
 
             t, d, eid = edge["travel_time_s"], edge["distance_m"], edge["edge_id"]
