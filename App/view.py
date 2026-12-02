@@ -1,12 +1,15 @@
 import sys
+import App.logic as logic
+
+default_limit = 1000
+sys.setrecursionlimit(default_limit * 10)
 
 
 def new_logic():
     """
         Se crea una instancia del controlador
     """
-    #TODO: Llamar la función de la lógica donde se crean las estructuras de datos
-    pass
+    return logic.new_logic()
 
 def print_menu():
     print("Bienvenido")
@@ -19,12 +22,64 @@ def print_menu():
     print("6- Ejecutar Requerimiento 6")
     print("7- Salir")
 
+def via(e):
+    if e["name"]:
+        return e["name"]
+    return "Vía sin nombre"
+
+
+def print_node(n):
+    semaforo = "Sí" if n["traffic_signal"] else "No"
+    print(f"  Id: {n['node_id']} | Lat: {n['latitude']} | Lon: {n['longitude']} | Semáforo: {semaforo}")
+
+
+def print_edge(e):
+    print(f"  Id: {e['edge_id']} | Origen: {e['source']} | Destino: {e['target']} | "
+          f"Dist: {e['distance_m']} m | Vel: {e['speed_kph']} km/h | "
+          f"Tiempo: {e['travel_time_s']} s | Vía: {e['highway']}")
+
+
+def print_all(lst, printer):
+    for i in range(logic.al.size(lst)):
+        printer(logic.al.get_element(lst, i))
+
+
+def print_list_cut(lst, n, printer):
+    total = logic.al.size(lst)
+    if total <= 2 * n:
+        for i in range(total):
+            printer(logic.al.get_element(lst, i))
+    else:
+        for i in range(n):
+            printer(logic.al.get_element(lst, i))
+        print("  ...")
+        for i in range(total - n, total):
+            printer(logic.al.get_element(lst, i))
+
 def load_data(control):
     """
     Carga los datos
     """
-    #TODO: Realizar la carga de datos
-    pass
+    size = input("Tamaño del archivo (5, 25, 50, 75, 100): ").strip()
+    st = logic.load_data(control, size)
+    print(f"\nTiempo de carga: {st['load_time_ms']:.2f} ms")
+    print(f"Nodos cargados: {st['total_nodes']}")
+    print(f"Arcos grafo dirigido: {st['directed_edges']}")
+    print(f"Arcos grafo no dirigido: {st['undirected_edges']}")
+    print(f"Arco con mayor tiempo estimado: {st['max_time_edge']}")
+    print(f"Arco con mayor distancia: {st['max_dist_edge']}")
+    print(f"Nodos con semáforo: {st['signal_nodes']}")
+    print(f"Arcos de un solo sentido: {st['oneway_edges']}")
+    print("\nPrimeros 5 nodos:")
+    print_all(st["first_nodes"], print_node)
+    print("Últimos 5 nodos:")
+    print_all(st["last_nodes"], print_node)
+    print("\nPrimeros 5 arcos:")
+    print_all(st["first_edges"], print_edge)
+    print("Últimos 5 arcos:")
+    print_all(st["last_edges"], print_edge)
+    print()
+    return st
 
 
 def print_data(control, id):
@@ -54,16 +109,44 @@ def print_req_3(control):
     """
         Función que imprime la solución del Requerimiento 3 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 3
-    pass
+    origen = int(input("Id nodo origen: "))
+    destino = int(input("Id nodo destino: "))
+    r = logic.req_3(control, origen, destino)
+    print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
+    if not r["found"]:
+        print("No existe una ruta entre los nodos indicados.\n")
+    else:
+        print(f"Distancia total: {r['distance']:.2f} m")
+        print(f"Tiempo estimado total: {r['time']:.2f} s")
+        print(f"Nodos: {r['num_nodes']} | Segmentos: {r['num_edges']}")
+        print("\nNodos de la ruta:")
+        print_list_cut(r["nodes"], 5, lambda n: print(
+            f"  Id: {n['node_id']} | Lat: {n['latitude']} | Lon: {n['longitude']}"))
+        print("\nArcos de la ruta:")
+        print_list_cut(r["edges"], 10, lambda e: print(
+            f"  Id: {e['edge_id']} | Vía: {via(e)} | Longitud: {e['distance_m']} m"))
+        print()
 
 
 def print_req_4(control):
     """
         Función que imprime la solución del Requerimiento 4 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 4
-    pass
+    origen = int(input("Id nodo inicial: "))
+    r = logic.req_4(control, origen)
+    print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
+    if not r["found"]:
+        print("El nodo inicial no existe en el grafo.\n")
+    else:
+        print(f"Nodos alcanzables (incluye el inicial): {r['reachable_count']}")
+        print(f"Nodos NO alcanzables: {r['unreachable_count']}")
+        print(f"Nodo más lejano en tiempo: {r['farthest_time_id']} ({r['farthest_time']:.2f} s)")
+        print(f"Nodo más lejano en distancia: {r['farthest_dist_id']} ({r['farthest_dist']:.2f} m)")
+        print("\nNodos alcanzables (ordenados por Id):")
+        print_list_cut(r["reachable"], 10, lambda x: print(
+            f"  Id: {x['id']} | Ruta tiempo: {x['nodes_time']} nodos, {x['time']:.2f} s"
+            f" | Ruta distancia: {x['nodes_dist']} nodos, {x['distance']:.2f} m"))
+        print()
 
 
 def print_req_5(control):
