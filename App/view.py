@@ -101,8 +101,29 @@ def print_req_2(control):
     """
         Función que imprime la solución del Requerimiento 2 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 2
-    pass
+    origen = int(input("Id nodo origen: "))
+    destino = int(input("Id nodo destino: "))
+    max_time = float(input("Tiempo máximo permitido (s): "))
+    r = logic.req_2(control, origen, destino, max_time)
+    print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
+    if not r["found"]:
+        print("No existe una ruta entre los nodos indicados.\n")
+    else:
+        viable = "Sí" if r["within_time_limit"] else "No"
+        print(f"Alcanzable dentro del límite de tiempo: {viable}")
+        print(f"Tiempo mínimo total: {r['total_time_s']:.2f} s")
+        print(f"Distancia total: {r['total_distance_m']:.2f} m")
+        print(f"Nodos: {r['num_nodes']} | Segmentos: {r['num_edges']}")
+        print("\nPrimeros 5 nodos de la ruta:")
+        print_all(r["first_nodes"], lambda n: print(
+            f"  Id: {n['node_id']} | Lat: {n['latitude']} | Lon: {n['longitude']}"))
+        print("\nÚltimos 5 nodos de la ruta:")
+        print_all(r["last_nodes"], lambda n: print(
+            f"  Id: {n['node_id']} | Lat: {n['latitude']} | Lon: {n['longitude']}"))
+        print("\nArcos de la ruta:")
+        print_list_cut(r["edges"], 10, lambda e: print(
+            f"  Id: {e['edge_id']} | Vía: {e['name']} | Tiempo: {e['travel_time_s']} s"))
+        print()
 
 
 def print_req_3(control):
