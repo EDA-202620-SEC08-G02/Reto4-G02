@@ -163,13 +163,77 @@ def req_1(catalog):
     # TODO: Modificar el requerimiento 1
     pass
 
+def road_name(edge):
+    name = edge.get("name", "")
+    return name if name else "Vía sin nombre"
 
-def req_2(catalog):
-    """
-    Retorna el resultado del requerimiento 2
-    """
-    # TODO: Modificar el requerimiento 2
-    pass
+def req_2(catalog, origen, destino, max_time):
+    start = get_time()
+    graph = catalog["directed"]
+    result = {
+        "found": False,
+        "within_time_limit": False,
+    }
+
+    if G.contains_vertex(graph, origen) and G.contains_vertex(graph, destino):
+        info = dijkstra(catalog, origen, "travel_time_s")
+        dest_info = mp.get(info, destino)
+
+        if dest_info is not None:
+            edges = path_edges(info, origen, destino)
+            nodes = al.new_list()
+            al.add_last(nodes, mp.get(catalog["nodes"], origen))
+
+            total_distance = 0.0
+            edges_report = al.new_list()
+
+            for i in range(al.size(edges)):
+                e = al.get_element(edges, i)
+                total_distance += e["distance_m"]
+                al.add_last(nodes, mp.get(catalog["nodes"], e["target"]))
+                al.add_last(edges_report, {
+                    "edge_id": e["edge_id"],
+                    "name": road_name(e),
+                    "travel_time_s": e["travel_time_s"],
+                })
+
+            nodes_report = al.new_list()
+            for i in range(al.size(nodes)):
+                n_data = al.get_element(nodes, i)
+                al.add_last(nodes_report, {
+                    "node_id": n_data["node_id"],
+                    "latitude": n_data["latitude"],
+                    "longitude": n_data["longitude"],
+                })
+
+            total_time = dest_info["dist"]
+            within_limit = total_time <= max_time
+
+            if al.size(edges_report) > 20:
+                first_10 = first_last(edges_report, 10, True)
+                last_10 = first_last(edges_report, 10, False)
+                edges_out = al.new_list()
+                for i in range(al.size(first_10)):
+                    al.add_last(edges_out, al.get_element(first_10, i))
+                for i in range(al.size(last_10)):
+                    al.add_last(edges_out, al.get_element(last_10, i))
+            else:
+                edges_out = edges_report
+
+            result = {
+                "found": True,
+                "within_time_limit": within_limit,
+                "total_time_s": total_time,
+                "total_distance_m": total_distance,
+                "num_nodes": al.size(nodes),
+                "num_edges": al.size(edges),
+                "first_nodes": first_last(nodes_report, 5, True),
+                "last_nodes": first_last(nodes_report, 5, False),
+                "edges": edges_out,
+            }
+
+    result["time_ms"] = delta_time(start, get_time())
+    return result
 
 def pq_new():
     return pq.new_heap(True)       
@@ -301,11 +365,7 @@ def req_4(catalog, origen):
     return result
 
 
-def req_5(catalog):
-    """
-    Retorna el resultado del requerimiento 5
-    """
-    # TODO: Modificar el requerimiento 5
+def req_5(catalog, origen, radius_km):
     pass
 
 def req_6(catalog):
