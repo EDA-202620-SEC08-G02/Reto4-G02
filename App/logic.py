@@ -1,10 +1,13 @@
 import time
 import csv
 import os
+from tracemalloc import start
 from DataStructures.Graph import digraph as G
 from DataStructures.Map import map_linear_probing as mp
 from DataStructures.List import array_list as al
 from DataStructures.Priority_queue import priority_queue as pq
+from DataStructures.Graph import bfs as bfs
+from DataStructures.Stack import stack as st
 
 csv.field_size_limit(2147483647)
 data_dir = os.path.dirname(os.path.realpath('__file__')) + '/Data/'
@@ -160,12 +163,66 @@ def load_edges(catalog, filename):
 # Funciones de consulta sobre el catálogo
 
 
-def req_1(catalog):
+def req_1(catalog, origen, destino):
     """
     Retorna el resultado del requerimiento 1
     """
-    # TODO: Modificar el requerimiento 1
-    pass
+
+    inicio = get_time()
+
+    grafo = catalog["directed"]
+    resultado = {"found": False}
+
+    if (G.contains_vertex(grafo, origen)
+            and G.contains_vertex(grafo, destino)):
+
+        busqueda = bfs.bfs(grafo, origen)
+
+        if bfs.has_path_to(destino, busqueda):
+
+            camino = bfs.path_to(destino, busqueda)
+
+            nodos = al.new_list()
+            aristas = al.new_list()
+
+            total_distance = 0.0
+            total_time = 0.0
+
+            anterior = None
+            while not st.is_empty(camino):
+
+                actual = st.pop(camino)
+                
+                nodo = mp.get(catalog["nodes"], actual)
+
+                al.add_last(nodos, {"node_id": nodo["node_id"],"latitude": nodo["latitude"], "longitude": nodo["longitude"]})
+
+                if anterior is not None:
+
+                    arista = mp.get(catalog["edges"],edge_key(anterior, actual))
+
+                    dist_total += arista["distance_m"]
+                    tiempo_total += arista["travel_time_s"]
+
+                    al.add_last(aristas, {"edge_id": arista["edge_id"],"name": road_name(arista),"speed_kph": arista["speed_kph"]})
+
+                anterior = actual
+                
+    tiempo_ejec = delta_time(inicio, get_time())
+
+
+    result = {
+                "time_ms": tiempo_ejec,
+                "found": True,
+                "num_nodes": al.size(nodos),
+                "num_edges": al.size(aristas),
+                "total_distance_m": dist_total,
+                "total_time_s": tiempo_total,
+                "nodes": nodos,
+                "edges": aristas
+            }
+
+    return result
 
 def road_name(edge):
     name = edge.get("name", "")
