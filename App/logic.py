@@ -229,7 +229,7 @@ def req_1(catalog, origen, destino):
         for i in range(al.size(aristas_fin)):
             al.add_last(aristas, al.get_element(aristas_fin, i))
 
-    tiempo_ejec = delta_time(start, get_time())
+    tiempo_ejec = delta_time(inicio, get_time())
 
     result = {
         "time_ms": tiempo_ejec,
