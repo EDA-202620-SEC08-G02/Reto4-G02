@@ -2,6 +2,7 @@ import sys
 import App.logic as logic
 
 from DataStructures.List import array_list as al
+from DataStructures.Map import map_linear_probing as lp
 
 default_limit = 1000
 sys.setrecursionlimit(default_limit * 10)
@@ -88,8 +89,13 @@ def print_data(control, id):
     """
         Función que imprime un dato dado su ID
     """
-    #TODO: Realizar la función para imprimir un elemento
-    pass
+    nodo = lp.get(control["nodes"], id)
+
+    if nodo is not None:
+        print_node(nodo)
+    else:
+        print("No existe un nodo con el ID indicado.")
+
 
 def print_req_1(control):
     """
