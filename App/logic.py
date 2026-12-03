@@ -296,32 +296,18 @@ def req_2(catalog, origen, destino, max_time):
     result["time_ms"] = delta_time(start, get_time())
     return result
 
-def pq_new():
-    return pq.new_heap(True)       
-
-def pq_push(heap, priority, value):
-    pq.insert(heap, priority, value)
-
-def pq_pop(heap):
-    r = pq.remove(heap)
-    if isinstance(r, dict) and "value" in r:
-        r = r["value"]
-    return r
-
-def pq_empty(heap):
-    return pq.is_empty(heap)
-
 def dijkstra(catalog, source, criterio):
     graph = catalog["directed"]
     info = mp.new_map(G.order(graph), 0.5)
     mp.put(info, source, {"dist": 0.0, "edge": None, "hops": 0, "done": False})
-    heap = pq_new()
-    pq_push(heap, 0.0, source)
+    heap = pq.new_heap(True)
+    pq.insert(heap, 0.0, source)
 
-    while not pq_empty(heap):
-        u = pq_pop(heap)
+    while not pq.is_empty(heap):
+        u = pq.remove(heap)
         iu = mp.get(info, u)
         if not iu["done"]:
+            iu["done"] = True
             adj = G.adjacents(graph, u)
             for i in range(al.size(adj)):
                 v = al.get_element(adj, i)
@@ -330,12 +316,12 @@ def dijkstra(catalog, source, criterio):
                 iv = mp.get(info, v)
                 if iv is None:
                     mp.put(info, v, {"dist": nd, "edge": e, "hops": iu["hops"] + 1, "done": False})
-                    pq_push(heap, nd, v)
+                    pq.insert(heap, nd, v)
                 elif (not iv["done"]) and nd < iv["dist"]:
                     iv["dist"] = nd
                     iv["edge"] = e
                     iv["hops"] = iu["hops"] + 1
-                    pq_push(heap, nd, v)
+                    pq.insert(heap, nd, v)
     return info
 
 
