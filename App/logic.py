@@ -75,7 +75,7 @@ def load_data(catalog, filename):
     """
     start = get_time()
 
-    filename = str(filename).strip().zfill(2)
+    filename = str(filename).strip()
     n_nodes, n_signals = load_nodes(catalog, "nodes-" + filename + ".csv")
     st = load_edges(catalog, "edges-" + filename + ".csv")
 
