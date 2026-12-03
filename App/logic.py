@@ -170,52 +170,78 @@ def req_1(catalog, origen, destino):
     """
     Retorna el resultado del requerimiento 1
     """
-
     inicio = get_time()
-
     grafo = catalog["directed"]
-    resultado = {"found": False}
+    nodos = al.new_list()
+    aristas = al.new_list()
+    dist_total = 0.0
+    tiempo_total = 0.0
 
-    if (G.contains_vertex(grafo, origen) and G.contains_vertex(grafo, destino)):
-        
+    if G.contains_vertex(grafo, origen) and G.contains_vertex(grafo, destino):
+
         busqueda = bfs.bfs(grafo, origen)
         if bfs.has_path_to(destino, busqueda):
 
             camino = bfs.path_to(destino, busqueda)
-            nodos = al.new_list()
-            aristas = al.new_list()
-            dist_total = 0.0
-            tiempo_total= 0.0
-
             anterior = None
             while not st.is_empty(camino):
-
                 actual = st.pop(camino)
                 nodo = mp.get(catalog["nodes"], actual)
-                al.add_last(nodos, {"node_id": nodo["node_id"],"latitude": nodo["latitude"], "longitude": nodo["longitude"]})
+
+                al.add_last(nodos, {
+                                     "node_id": nodo["node_id"],
+                                     "latitude": nodo["latitude"],
+                                     "longitude": nodo["longitude"]
+                                   })
+
                 if anterior is not None:
 
-                    arista = mp.get(catalog["edges"],edge_key(anterior, actual))
+                    arista = mp.get(
+                        catalog["edges"],
+                        edge_key(anterior, actual)
+                    )
+
                     dist_total += arista["distance_m"]
                     tiempo_total += arista["travel_time_s"]
-                    al.add_last(aristas, {"edge_id": arista["edge_id"],"name": road_name(arista),"speed_kph": arista["speed_kph"]})
+
+                    al.add_last(aristas, {
+                        "edge_id": arista["edge_id"],
+                        "name": road_name(arista),
+                        "speed_kph": arista["speed_kph"]
+                    })
 
                 anterior = actual
-                
-    tiempo_ejec = delta_time(inicio, get_time())
 
-    resultado = {
-                "time_ms": tiempo_ejec,
-                "found": True,
-                "num_nodes": al.size(nodos),
-                "num_edges": al.size(aristas),
-                "total_distance_m": dist_total,
-                "total_time_s": tiempo_total,
-                "nodes": nodos,
-                "edges": aristas
-            }
+    num_nodos = al.size(nodos)
+    num_aristas = al.size(aristas)
 
-    return resultado
+    if num_nodos > 10:
+        nodos_inicio = first_last(nodos, 5, True)
+        nodos_fin = first_last(nodos, 5, False)
+        nodos = nodos_inicio
+        for i in range(al.size(nodos_fin)):
+            al.add_last(nodos, al.get_element(nodos_fin, i))
+
+    if num_aristas > 10:
+        aristas_inicio = first_last(aristas, 5, True)
+        aristas_fin = first_last(aristas, 5, False)
+        aristas = aristas_inicio
+        for i in range(al.size(aristas_fin)):
+            al.add_last(aristas, al.get_element(aristas_fin, i))
+
+    tiempo_ejec = delta_time(start, get_time())
+
+    result = {
+        "time_ms": tiempo_ejec,
+        "num_nodes": num_nodos,
+        "num_edges": num_aristas,
+        "total_distance_m": dist_total,
+        "total_time_s": tiempo_total,
+        "nodes": nodos,
+        "edges": aristas
+    }
+
+    return result
 
 def road_name(edge):
     name = edge.get("name", "")

@@ -97,52 +97,37 @@ def print_req_1(control):
     """
     origen = int(input("Ingrese el ID del nodo de origen: "))
     destino = int(input("Ingrese el ID del nodo de destino: "))
-
     resultado = logic.req_1(control, origen, destino)
 
-    print("\n" + "=" * 55)
-    print("           RESULTADOS REQUERIMIENTO 1")
-    print("=" * 55)
+    print("\n--- RESULTADOS REQUERIMIENTO 1 ---")
     print("Tiempo de ejecución:", round(resultado["time_ms"], 2), "ms")
-    if not resultado["found"]:
-        print("No existe una ruta entre los nodos indicados.")
-    else:    
+    if resultado["num_nodes"] > 0:
+
         print("Número total de nodos:", resultado["num_nodes"])
         print("Número total de segmentos:", resultado["num_edges"])
         print("Distancia total:", round(resultado["total_distance_m"], 2), "m")
         print("Tiempo estimado de viaje:", round(resultado["total_time_s"], 2), "s")
-
         print("\nNodos de la ruta:")
-
         lista_nodos = resultado["nodes"]
-        total_nodos = al.size(lista_nodos)
-        for i in range(total_nodos):
-            if total_nodos <= 10 or i < 5 or i >= total_nodos - 5:
-                nodo = al.get_element(lista_nodos, i)
-                print("--------------------------------")
-                print("ID:", nodo["node_id"])
-                print("Latitud:", nodo["latitude"])
-                print("Longitud:", nodo["longitude"])
-            elif i == 5:
-                print("\n...\n")
+        
+        for i in range(al.size(lista_nodos)):
+            nodo = al.get_element(lista_nodos, i)
+            print("--------------------------------")
+            print("ID:", nodo["node_id"])
+            print("Latitud:", nodo["latitude"])
+            print("Longitud:", nodo["longitude"])
 
-    print("\nSegmentos de la ruta:")
-
-    lista_arcos = resultado["edges"]
-    total_arcos = al.size(lista_arcos)
-
-    for i in range(total_arcos):
-
-        if total_arcos <= 10 or i < 5 or i >= total_arcos - 5:
+        print("\nSegmentos de la ruta:")
+        lista_arcos = resultado["edges"]
+        for i in range(al.size(lista_arcos)):
+            
             arco = al.get_element(lista_arcos, i)
-
             print("--------------------------------")
             print("ID:", arco["edge_id"])
             print("Nombre de la vía:", arco["name"])
             print("Velocidad estimada:", arco["speed_kph"], "km/h")
-
-        elif i == 5:
-            print("\n...\n")
+    else:
+        print("No existe una ruta entre los nodos indicados.")
 
 
 def print_req_2(control):
