@@ -1,3 +1,4 @@
+from asyncio import graph
 import time
 import csv
 import os
@@ -9,6 +10,7 @@ from DataStructures.List import array_list as al
 from DataStructures.Priority_queue import priority_queue as pq
 from DataStructures.Graph import bfs as bfs
 from DataStructures.Stack import stack as st
+from DataStructures.Graph import dijkstra as dj
 
 csv.field_size_limit(2147483647)
 data_dir = os.path.dirname(os.path.realpath('__file__')) + '/Data/'
@@ -549,12 +551,107 @@ def req_5(catalog, origen, radius_km):
     result["time_ms"] = delta_time(start, get_time())
     return result
 
-def req_6(catalog):
+def graph_time_signals(catalog, origen, destino):
+    grafo = G.new_graph(G.order(catalog["directed"]))
+    nodos = catalog["nodes_list"]
+    aristas = catalog["edges_list"]
+    for i in range(al.size(nodos)):
+        node = al.get_element(nodos, i)
+        G.insert_vertex(grafo, node["node_id"], node)
+
+    for i in range(al.size(aristas)):
+        arista = al.get_element(aristas, i)
+        u = arista["source"]
+        v = arista["target"]
+        peso = arista["travel_time_s"]
+        nodo = mp.get(catalog["nodes"], v)
+        if v != origen and v != destino:
+            if nodo["traffic_signal"]:
+                peso += 30
+        G.add_edge(grafo, u, v, peso)
+
+    return grafo
+
+
+def process_route(catalog, path, origen, destino):
+    aristas = al.new_list()
+    dist_total = 0.0
+    tiempo_total = 0.0
+    tiempo_signal = 0
+    anterior = None
+
+    while not st.is_empty(path):
+        actual = st.pop(path)
+        nodo = mp.get(catalog["nodes"], actual)
+
+        if actual != origen and actual != destino:
+            if nodo["traffic_signal"]:
+                tiempo_signal += 30
+
+        if anterior is not None:
+            arista = mp.get(catalog["edges"],edge_key(anterior, actual))
+            dist_total += arista["distance_m"]
+            tiempo_total += arista["travel_time_s"]
+
+            al.add_last(aristas, {"edge_id": arista["edge_id"],
+                                  "name": road_name(arista),
+                                  "travel_time_s": arista["travel_time_s"],
+                                  "distance_m": arista["distance_m"]
+                                  })
+
+        anterior = actual
+    aristas_q = al.size(aristas)
+    tiempo_total += tiempo_signal
+
+    if aristas_q > 20:
+        aristas_first = first_last(aristas, 10, True)
+        aristas_last = first_last(aristas, 10, False)
+        aristas = aristas_first
+        for i in range(al.size(aristas_last)):
+            al.add_last(aristas, al.get_element(aristas_last, i))
+
+    result = {
+        "total_distance_m": dist_total,
+        "total_time_s": tiempo_total,
+        "signal_time_s": tiempo_signal,
+        "num_edges": aristas_q,
+        "edges": aristas
+    }
+    return result
+
+def req_6(catalog, origen, destino):
     """
     Retorna el resultado del requerimiento 6
     """
-    # TODO: Modificar el requerimiento 6
-    pass
+    inicio = get_time()
+    grafo = catalog["directed"]
+    resultado = {"found": False}
+
+    if (G.contains_vertex(grafo, origen)  and G.contains_vertex(grafo, destino)):
+
+        bfs_busqueda = bfs.bfs(grafo, destino)
+        if bfs.has_path_to(origen, bfs_busqueda):
+            grafo_tiempo = graph_time_signals(catalog, origen, destino)
+            dj_busqueda = dj.dijkstra(grafo_tiempo, origen)
+
+            if dj.has_path_to(destino, dj_busqueda):
+
+                camino_ida = dj.path_to(destino, dj_busqueda)
+                camino_regreso = bfs.path_to(origen, bfs_busqueda)
+                ida = process_route(catalog, camino_ida, origen, destino)
+                regreso = process_route(catalog, camino_regreso, destino, origen)
+
+    tiempo_ejec = delta_time(inicio, get_time())
+                
+    resultado = {   
+                    "time_ms": tiempo_ejec,
+                    "found": True,
+                    "ida": ida,
+                    "regreso": regreso
+                }
+
+    return resultado
+
 
 
 # Funciones para medir tiempos de ejecucion

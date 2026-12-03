@@ -151,6 +151,7 @@ def print_req_2(control):
     destino = int(input("Id nodo destino: "))
     max_time = float(input("Tiempo máximo permitido (s): "))
     r = logic.req_2(control, origen, destino, max_time)
+    print("\n--- RESULTADOS REQUERIMIENTO 2 ---")
     print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
     if not r["found"]:
         print("No existe una ruta entre los nodos indicados.\n")
@@ -179,6 +180,7 @@ def print_req_3(control):
     origen = int(input("Id nodo origen: "))
     destino = int(input("Id nodo destino: "))
     r = logic.req_3(control, origen, destino)
+    print("\n--- RESULTADOS REQUERIMIENTO 3 ---")
     print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
     if not r["found"]:
         print("No existe una ruta entre los nodos indicados.\n")
@@ -201,6 +203,7 @@ def print_req_4(control):
     """
     origen = int(input("Id nodo inicial: "))
     r = logic.req_4(control, origen)
+    print("\n--- RESULTADOS REQUERIMIENTO 4 ---")
     print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
     if not r["found"]:
         print("El nodo inicial no existe en el grafo.\n")
@@ -227,7 +230,7 @@ def print_req_5(control):
 
     if result and result.get("found"):
         print("\n" + "=" * 55)
-        print("           RESULTADOS REQUERIMIENTO 5")
+        print("\n--- RESULTADOS REQUERIMIENTO 5 ---")
         print("=" * 55)
         print(f"Tiempo de ejecución: {result['time_ms']:.2f} ms")
         print(f"Total de nodos en la zona circular: {result['total_nodes']}")
@@ -251,8 +254,53 @@ def print_req_6(control):
     """
         Función que imprime la solución del Requerimiento 6 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 6
-    pass
+    origen = int(input("Ingrese el ID del nodo de origen: "))
+    destino = int(input("Ingrese el ID del nodo de destino: "))
+    resultado = logic.req_6(control, origen, destino)
+
+    print("\n--- RESULTADOS REQUERIMIENTO 6 ---")
+    print("Tiempo de ejecución:", round(resultado["time_ms"], 2), "ms")
+
+    if resultado["found"]:
+
+        ida = resultado["ida"]
+        regreso = resultado["regreso"]
+        
+        print("\n--- RUTA DE IDA ---")
+        print("Distancia total:", round(ida["total_distance_m"], 2), "m")
+        print("Tiempo total:", round(ida["total_time_s"], 2), "s")
+        print("Tiempo en semáforos:", ida["signal_time_s"], "s")
+        print("Número de arcos:", ida["num_edges"])
+
+        print("\nSegmentos de la ruta de ida:")
+        lista_ida = ida["edges"]
+
+        for i in range(al.size(lista_ida)):
+            arco = al.get_element(lista_ida, i)
+            print("--------------------------------")
+            print("ID:", arco["edge_id"])
+            print("Nombre de la vía:", arco["name"])
+            print("Tiempo estimado:", arco["travel_time_s"], "s")
+            print("Longitud:", arco["distance_m"], "m")
+
+        print("\n--- RUTA DE REGRESO ---")
+        print("Distancia total:", round(regreso["total_distance_m"], 2), "m")
+        print("Tiempo total:", round(regreso["total_time_s"], 2), "s")
+        print("Tiempo en semáforos:", regreso["signal_time_s"], "s")
+        print("Número de arcos:", regreso["num_edges"])
+        print("\nSegmentos de la ruta de regreso:")
+
+        lista_regreso = regreso["edges"]
+        for i in range(al.size(lista_regreso)):
+            arco = al.get_element(lista_regreso, i)
+            print("--------------------------------")
+            print("ID:", arco["edge_id"])
+            print("Nombre de la vía:", arco["name"])
+            print("Tiempo estimado:", arco["travel_time_s"], "s")
+            print("Longitud:", arco["distance_m"], "m")
+    else:
+        print("No existe una ruta circular entre los nodos indicados.")
+
 
 # Se crea la lógica asociado a la vista
 control = new_logic()
