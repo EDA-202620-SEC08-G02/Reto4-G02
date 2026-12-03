@@ -214,7 +214,7 @@ def req_1(catalog, origen, destino):
     tiempo_ejec = delta_time(inicio, get_time())
 
 
-    result = {
+    resultado = {
                 "time_ms": tiempo_ejec,
                 "found": True,
                 "num_nodes": al.size(nodos),
@@ -225,7 +225,7 @@ def req_1(catalog, origen, destino):
                 "edges": aristas
             }
 
-    return result
+    return resultado
 
 def road_name(edge):
     name = edge.get("name", "")
