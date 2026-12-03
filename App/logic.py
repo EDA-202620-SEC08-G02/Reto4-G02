@@ -1,6 +1,7 @@
 import time
 import csv
 import os
+import math
 from tracemalloc import start
 from DataStructures.Graph import digraph as G
 from DataStructures.Map import map_linear_probing as mp
@@ -411,9 +412,142 @@ def req_4(catalog, origen):
     result["time_ms"] = delta_time(start, get_time())
     return result
 
+def haversine_km(lat1, lon1, lat2, lon2):
+    earth_radius_km = 6371.0
+    dlat = math.radians(lat2 - lat1)
+    dlon = math.radians(lon2 - lon1)
+    r_lat1 = math.radians(lat1)
+    r_lat2 = math.radians(lat2)
+
+    a = (math.sin(dlat / 2) ** 2) + (
+        math.cos(r_lat1) * math.cos(r_lat2) * (math.sin(dlon / 2) ** 2)
+    )
+    c = 2 * math.asin(math.sqrt(a))
+    return earth_radius_km * c
+
+
+def cmp_mst_edge(e1, e2):
+    a_min, a_max = min(e1["source"], e1["target"]), max(e1["source"], e1["target"])
+    b_min, b_max = min(e2["source"], e2["target"]), max(e2["source"], e2["target"])
+    if a_min != b_min:
+        return a_min < b_min
+    return a_max < b_max
+
+
+def get_undirected_edge(catalog, u, v):
+    e = mp.get(catalog["undirected_edges"], edge_key(u, v))
+    if e is None:
+        e = mp.get(catalog["undirected_edges"], edge_key(v, u))
+    if e is None:
+        e = mp.get(catalog["edges"], edge_key(u, v))
+    if e is None:
+        e = mp.get(catalog["edges"], edge_key(v, u))
+    return e
 
 def req_5(catalog, origen, radius_km):
-    pass
+    start = get_time()
+    graph = catalog["undirected"]
+    result = {"found": False}
+
+    if G.contains_vertex(graph, origen):
+        origin_node = mp.get(catalog["nodes"], origen)
+        lat0, lon0 = origin_node["latitude"], origin_node["longitude"]
+
+        visited = mp.new_map(G.order(graph), 0.5)
+        zone_set = mp.new_map(G.order(graph), 0.5)
+        queue = al.new_list()
+
+        mp.put(visited, origen, True)
+        al.add_last(queue, origen)
+        head = 0
+
+        while head < al.size(queue):
+            u = al.get_element(queue, head)
+            head += 1
+            u_data = mp.get(catalog["nodes"], u)
+            dist_km = haversine_km(lat0, lon0, u_data["latitude"], u_data["longitude"])
+
+            if dist_km <= radius_km:
+                mp.put(zone_set, u, u_data)
+                adj = G.adjacents(graph, u)
+                for i in range(al.size(adj)):
+                    v = al.get_element(adj, i)
+                    if mp.get(visited, v) is None:
+                        mp.put(visited, v, True)
+                        al.add_last(queue, v)
+
+        in_mst = mp.new_map(G.order(graph), 0.5)
+        min_heap = pq.new_heap(True)
+        mp.put(in_mst, origen, True)
+
+        adj_origen = G.adjacents(graph, origen)
+        for i in range(al.size(adj_origen)):
+            v = al.get_element(adj_origen, i)
+            if mp.get(zone_set, v) is not None:
+                e = get_undirected_edge(catalog, origen, v)
+                if e is not None:
+                    pq.insert(min_heap, e["distance_m"], (origen, v, e))
+
+        mst_edges = al.new_list()
+        total_cost = 0.0
+
+        while not pq.is_empty(min_heap):
+            item = pq.remove(min_heap)
+            if isinstance(item, dict) and "value" in item:
+                item = item["value"]
+                
+            if item is not None:
+                u, v, e = item
+                if mp.get(in_mst, v) is None:
+                    mp.put(in_mst, v, True)
+                    total_cost += e["distance_m"]
+                    al.add_last(mst_edges, {
+                        "edge_id": e["edge_id"],
+                        "source": u,
+                        "target": v,
+                        "name": road_name(e),
+                        "distance_m": e["distance_m"],
+                    })
+
+                    adj_v = G.adjacents(graph, v)
+                    for i in range(al.size(adj_v)):
+                        w = al.get_element(adj_v, i)
+                        if mp.get(zone_set, w) is not None and mp.get(in_mst, w) is None:
+                            ew = get_undirected_edge(catalog, v, w)
+                            if ew is not None:
+                                pq.insert(min_heap, ew["distance_m"], (v, w, ew))
+
+        zone_keys = mp.key_set(zone_set)
+        signal_count = 0
+        for i in range(al.size(zone_keys)):
+            nid = al.get_element(zone_keys, i)
+            ndata = mp.get(zone_set, nid)
+            if ndata["traffic_signal"]:
+                signal_count += 1
+
+        sorted_edges = sort_list(mst_edges, cmp_mst_edge)
+        if al.size(sorted_edges) > 20:
+            first_10 = first_last(sorted_edges, 10, True)
+            last_10 = first_last(sorted_edges, 10, False)
+            edges_out = al.new_list()
+            for i in range(al.size(first_10)):
+                al.add_last(edges_out, al.get_element(first_10, i))
+            for i in range(al.size(last_10)):
+                al.add_last(edges_out, al.get_element(last_10, i))
+        else:
+            edges_out = sorted_edges
+
+        result = {
+            "found": True,
+            "total_nodes": al.size(zone_keys),
+            "total_edges": al.size(sorted_edges),
+            "total_cost_m": total_cost,
+            "signal_nodes": signal_count,
+            "edges": edges_out,
+        }
+
+    result["time_ms"] = delta_time(start, get_time())
+    return result
 
 def req_6(catalog):
     """

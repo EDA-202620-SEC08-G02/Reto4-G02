@@ -218,10 +218,33 @@ def print_req_4(control):
 
 def print_req_5(control):
     """
-        Función que imprime la solución del Requerimiento 5 en consola
+    Función que imprime la solución del Requerimiento 5 en consola
     """
-    # TODO: Imprimir el resultado del requerimiento 5
-    pass
+    origen = int(input("Ingrese el ID del nodo origen: "))
+    radius_km = float(input("Ingrese el radio de búsqueda en kilómetros: "))
+
+    result = controller.req_5(control, origen, radius_km)
+
+    if result and result.get("found"):
+        print("\n" + "=" * 55)
+        print("           RESULTADOS REQUERIMIENTO 5")
+        print("=" * 55)
+        print(f"Tiempo de ejecución: {result['time_ms']:.2f} ms")
+        print(f"Total de nodos en la zona circular: {result['total_nodes']}")
+        print(f"Total de conexiones/aristas en el MST: {result['total_edges']}")
+        print(f"Costo total del MST: {result['total_cost_m']:.2f} metros")
+        print(f"Nodos con semáforo en la zona: {result['signal_nodes']}")
+        print("-" * 55)
+        print("Conexiones del Árbol de Expansión Mínima (MST):")
+
+        edges = result["edges"]
+        for i in range(al.size(edges)):
+            e = al.get_element(edges, i)
+            print(f"  [{i+1}] ID: {e['edge_id']} | {e['source']} -> {e['target']} | {e['name']} | Distancia: {e['distance_m']:.2f} m")
+        
+        print("=" * 55 + "\n")
+    else:
+        print(f"\nNo se encontró el nodo origen {origen} o no fue posible procesar la consulta.\n")
 
 
 def print_req_6(control):
