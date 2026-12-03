@@ -253,28 +253,23 @@ def print_req_6(control):
     """
     origen = int(input("Ingrese el ID del nodo de origen: "))
     destino = int(input("Ingrese el ID del nodo de destino: "))
+
     resultado = logic.req_6(control, origen, destino)
-
-    print("\n" + "=" * 55)
-    print("           RESULTADOS REQUERIMIENTO 6")
-    print("=" * 55)
+    print("\n--- RESULTADOS REQUERIMIENTO 6 ---")
     print("Tiempo de ejecución:", round(resultado["time_ms"], 2), "ms")
+    ida = resultado["ida"]
+    regreso = resultado["regreso"]
+    if ida is not None and regreso is not None:
 
-    if resultado["found"]:
-
-        ida = resultado["ida"]
-        regreso = resultado["regreso"]
-        
         print("\n--- RUTA DE IDA ---")
         print("Distancia total:", round(ida["total_distance_m"], 2), "m")
         print("Tiempo total:", round(ida["total_time_s"], 2), "s")
         print("Tiempo en semáforos:", ida["signal_time_s"], "s")
         print("Número de arcos:", ida["num_edges"])
-
         print("\nSegmentos de la ruta de ida:")
         lista_ida = ida["edges"]
-
         for i in range(al.size(lista_ida)):
+            
             arco = al.get_element(lista_ida, i)
             print("--------------------------------")
             print("ID:", arco["edge_id"])
@@ -288,10 +283,11 @@ def print_req_6(control):
         print("Tiempo en semáforos:", regreso["signal_time_s"], "s")
         print("Número de arcos:", regreso["num_edges"])
         print("\nSegmentos de la ruta de regreso:")
-
         lista_regreso = regreso["edges"]
+
         for i in range(al.size(lista_regreso)):
             arco = al.get_element(lista_regreso, i)
+
             print("--------------------------------")
             print("ID:", arco["edge_id"])
             print("Nombre de la vía:", arco["name"])

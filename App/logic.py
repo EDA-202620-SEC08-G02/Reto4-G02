@@ -637,36 +637,35 @@ def process_route(catalog, path, origen, destino):
 
 def req_6(catalog, origen, destino):
     """
-    Retorna el resultado del requerimiento 6
+        Función que soluciona el Requerimiento 6
     """
+    
     inicio = get_time()
     grafo = catalog["directed"]
-    resultado = {"found": False}
+    ida = None
+    regreso = None
 
-    if (G.contains_vertex(grafo, origen)  and G.contains_vertex(grafo, destino)):
+    if G.contains_vertex(grafo, origen) and G.contains_vertex(grafo, destino):
+        busqueda_bfs = bfs.bfs(grafo, destino)
+        if bfs.has_path_to(origen, busqueda_bfs):
 
-        bfs_busqueda = bfs.bfs(grafo, destino)
-        if bfs.has_path_to(origen, bfs_busqueda):
-            grafo_tiempo = graph_time_signals(catalog, origen, destino)
-            dj_busqueda = dj.dijkstra(grafo_tiempo, origen)
+            tiempo_grafo = graph_time_signals(catalog, origen, destino)
+            busqueda_dj = dj.dijkstra(tiempo_grafo, origen)
+            if dj.has_path_to(destino, busqueda_dj):
 
-            if dj.has_path_to(destino, dj_busqueda):
-
-                camino_ida = dj.path_to(destino, dj_busqueda)
-                camino_regreso = bfs.path_to(origen, bfs_busqueda)
-                ida = process_route(catalog, camino_ida, origen, destino)
-                regreso = process_route(catalog, camino_regreso, destino, origen)
+                ruta_ida = dj.path_to(destino, busqueda_dj)
+                ruta_regreso = bfs.path_to(origen, busqueda_bfs)
+                ida = process_route(catalog, ruta_ida, origen, destino)
+                regreso = process_route(catalog, ruta_regreso, destino, origen)
 
     tiempo_ejec = delta_time(inicio, get_time())
-                
-    resultado = {   
-                    "time_ms": tiempo_ejec,
-                    "found": True,
-                    "ida": ida,
-                    "regreso": regreso
-                }
+    result = {
+        "time_ms": tiempo_ejec,
+        "ida": ida,
+        "regreso": regreso
+    }
 
-    return resultado
+    return result
 
 
 
