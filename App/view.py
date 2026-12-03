@@ -100,7 +100,9 @@ def print_req_1(control):
 
     resultado = logic.req_1(control, origen, destino)
 
-    print("\n--- RESULTADOS REQUERIMIENTO 1 ---")
+    print("\n" + "=" * 55)
+    print("           RESULTADOS REQUERIMIENTO 1")
+    print("=" * 55)
     print("Tiempo de ejecución:", round(resultado["time_ms"], 2), "ms")
     if not resultado["found"]:
         print("No existe una ruta entre los nodos indicados.")
@@ -151,6 +153,9 @@ def print_req_2(control):
     destino = int(input("Id nodo destino: "))
     max_time = float(input("Tiempo máximo permitido (s): "))
     r = logic.req_2(control, origen, destino, max_time)
+    print("\n" + "=" * 55)
+    print("           RESULTADOS REQUERIMIENTO 2")
+    print("=" * 55)
     print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
     if not r["found"]:
         print("No existe una ruta entre los nodos indicados.\n")
@@ -179,6 +184,9 @@ def print_req_3(control):
     origen = int(input("Id nodo origen: "))
     destino = int(input("Id nodo destino: "))
     r = logic.req_3(control, origen, destino)
+    print("\n" + "=" * 55)
+    print("           RESULTADOS REQUERIMIENTO 3")
+    print("=" * 55)
     print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
     if not r["found"]:
         print("No existe una ruta entre los nodos indicados.\n")
@@ -201,6 +209,9 @@ def print_req_4(control):
     """
     origen = int(input("Id nodo inicial: "))
     r = logic.req_4(control, origen)
+    print("\n" + "=" * 55)
+    print("           RESULTADOS REQUERIMIENTO 4")
+    print("=" * 55)
     print(f"\nTiempo de ejecución: {r['time_ms']:.2f} ms")
     if not r["found"]:
         print("El nodo inicial no existe en el grafo.\n")
@@ -253,7 +264,9 @@ def print_req_6(control):
     destino = int(input("Ingrese el ID del nodo de destino: "))
     resultado = logic.req_6(control, origen, destino)
 
-    print("\n--- RESULTADOS REQUERIMIENTO 6 ---")
+    print("\n" + "=" * 55)
+    print("           RESULTADOS REQUERIMIENTO 6")
+    print("=" * 55)
     print("Tiempo de ejecución:", round(resultado["time_ms"], 2), "ms")
 
     if resultado["found"]:

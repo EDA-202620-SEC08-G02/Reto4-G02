@@ -176,18 +176,14 @@ def req_1(catalog, origen, destino):
     grafo = catalog["directed"]
     resultado = {"found": False}
 
-    if (G.contains_vertex(grafo, origen)
-            and G.contains_vertex(grafo, destino)):
-
+    if (G.contains_vertex(grafo, origen) and G.contains_vertex(grafo, destino)):
+        
         busqueda = bfs.bfs(grafo, origen)
-
         if bfs.has_path_to(destino, busqueda):
 
             camino = bfs.path_to(destino, busqueda)
-
             nodos = al.new_list()
             aristas = al.new_list()
-
             dist_total = 0.0
             tiempo_total= 0.0
 
@@ -195,24 +191,18 @@ def req_1(catalog, origen, destino):
             while not st.is_empty(camino):
 
                 actual = st.pop(camino)
-                
                 nodo = mp.get(catalog["nodes"], actual)
-
                 al.add_last(nodos, {"node_id": nodo["node_id"],"latitude": nodo["latitude"], "longitude": nodo["longitude"]})
-
                 if anterior is not None:
 
                     arista = mp.get(catalog["edges"],edge_key(anterior, actual))
-
                     dist_total += arista["distance_m"]
                     tiempo_total += arista["travel_time_s"]
-
                     al.add_last(aristas, {"edge_id": arista["edge_id"],"name": road_name(arista),"speed_kph": arista["speed_kph"]})
 
                 anterior = actual
                 
     tiempo_ejec = delta_time(inicio, get_time())
-
 
     resultado = {
                 "time_ms": tiempo_ejec,
