@@ -185,8 +185,8 @@ def req_1(catalog, origen, destino):
             nodos = al.new_list()
             aristas = al.new_list()
 
-            total_distance = 0.0
-            total_time = 0.0
+            dist_total = 0.0
+            tiempo_total= 0.0
 
             anterior = None
             while not st.is_empty(camino):
